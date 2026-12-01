@@ -13,6 +13,12 @@
 | API de sessões | Enviar `POST /sessoes` com filme inexistente e sala cadastrada | HTTP 404, ausência de `Location` e quantidade de sessões preservada |
 | API de sessões | Enviar `POST /sessoes` com filme cadastrado e sala inexistente | HTTP 404, ausência de `Location` e quantidade de sessões preservada |
 | API de reservas | Reservar um lugar, repetir a reserva na mesma sessão e tentar reservar assento de outra sala | A primeira reserva retorna HTTP 201 com código. A duplicata retorna HTTP 409. Um assento de outra sala retorna HTTP 404. O mesmo lugar pode ser reservado em outra sessão, e a gestão preserva os vínculos das reservas |
+| API de cadastro (4 casos) | Criar, listar, consultar por ID, editar e excluir filme, sala, assento e sessão | Criação retorna HTTP 201 com localização. A atualização é persistida. Consultar, editar ou excluir novamente após a exclusão retorna HTTP 404 |
+| API de assentos | Cadastrar assento com sala inexistente | HTTP 404 |
+| API de reservas (4 casos) | Enviar JSON malformado, objeto vazio ou omitir cada um dos IDs | HTTP 400 |
+| API de reservas | Consultar lugares de uma sessão inexistente | HTTP 404 |
+| API de reservas | Enviar dois pedidos simultâneos para o mesmo lugar da mesma sessão | Exatamente um HTTP 201 e um HTTP 409. O assento aparece como reservado |
+| Interface e documentação | Consultar a página inicial, a Gestão e a especificação OpenAPI | As páginas são servidas e OpenAPI declara o HTTP 404 de sessões e o HTTP 409 de assentos |
 
 Os testes de API acionam as rotas com MockMvc. Os testes com persistência usam H2 em memória. Os cenários de sessão são executados em transações revertidas após cada teste.
 
@@ -23,6 +29,6 @@ Os testes de API acionam as rotas com MockMvc. Os testes com persistência usam 
 | Suíte completa | `.\mvnw.cmd clean test` | `./mvnw clean test` |
 | Apenas sessões | `.\mvnw.cmd '-Dtest=SessaoApiTest' test` | `./mvnw -Dtest=SessaoApiTest test` |
 
-A suíte contém **11 testes**. O resumo da execução aparece no console, e o Maven Surefire grava os relatórios em `target/surefire-reports/`.
+A suíte contém **23 casos executados**. O resumo da execução aparece no console, e o Maven Surefire grava os relatórios em `target/surefire-reports/`.
 
 Os testes protegem o contrato HTTP, verificam que as sessões respeitam os vínculos com filme e sala e evitam que uma alteração na consulta de assentos misture salas ou mude a ordem esperada.
