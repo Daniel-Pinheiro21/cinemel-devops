@@ -63,6 +63,15 @@ class ReservaApiTest {
                 .andExpect(jsonPath("$.codigo").isString())
                 .andExpect(jsonPath("$.assento").value("A1"));
         reservar(sessao, lugar).andExpect(status().isConflict());
+        String resumo = "$[?(@.sessaoId == " + sessao + ")]";
+        api.perform(get("/reservas"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath(resumo + ".filme").value(org.hamcrest.Matchers.contains("Filme para reserva")))
+                .andExpect(jsonPath(resumo + ".sala").value(org.hamcrest.Matchers.contains("Sala da reserva")))
+                .andExpect(jsonPath(resumo + ".fileira").value(org.hamcrest.Matchers.contains("A")))
+                .andExpect(jsonPath(resumo + ".numero").value(org.hamcrest.Matchers.contains(1)))
+                .andExpect(jsonPath(resumo + ".dataHora").isNotEmpty())
+                .andExpect(jsonPath(resumo + ".codigo").doesNotExist());
         api.perform(get("/reservas/disponibilidade/{id}", sessao))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$[0].reservado").value(true));

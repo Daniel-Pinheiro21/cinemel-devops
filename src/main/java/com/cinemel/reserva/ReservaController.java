@@ -37,6 +37,12 @@ class ReservaController {
         this.assentos = assentos;
     }
 
+    @GetMapping
+    @Operation(summary = "Listar assentos reservados por sessão")
+    List<ReservaRepository.Resumo> listar() {
+        return reservas.listarResumos();
+    }
+
     @GetMapping("/disponibilidade/{sessaoId}")
     @Operation(summary = "Consultar lugares disponíveis na sessão")
     @Transactional(readOnly = true)

@@ -74,6 +74,17 @@ const sections = {
             }) : "",
             new Intl.NumberFormat("pt-BR", { style: "currency", currency: "BRL" }).format(item.precoBase)
         ]
+    },
+    reservas: {
+        title: "Reservas",
+        intro: "Veja os assentos reservados por filme, sala e horário.",
+        readOnly: true,
+        name: item => item.filme,
+        details: item => [
+            item.sala,
+            new Date(item.dataHora).toLocaleString("pt-BR", { dateStyle: "short", timeStyle: "short" }),
+            "Assento " + item.fileira + item.numero
+        ]
     }
 };
 
@@ -151,13 +162,15 @@ function recordRow(section, item) {
     details.className = "record-details";
     details.textContent = section.details(item).filter(Boolean).join(" · ");
     info.append(title, details);
+    row.append(info);
+    if (section.readOnly) return row;
     const actions = document.createElement("div");
     actions.className = "record-actions";
     actions.append(
         actionButton("Editar", () => openEditor(item)),
         actionButton("Excluir", () => askDelete(item), "delete")
     );
-    row.append(info, actions);
+    row.append(actions);
     return row;
 }
 
@@ -193,7 +206,9 @@ function navigate() {
     const section = sections[active];
     byId("heading").textContent = section.title;
     byId("intro").textContent = section.intro;
-    newButton.textContent = "Cadastrar " + section.noun;
+    newButton.hidden = Boolean(section.readOnly);
+    if (!section.readOnly) newButton.textContent = "Cadastrar " + section.noun;
+    byId("refresh-reservations").hidden = !section.readOnly;
     for (const link of document.querySelectorAll("nav a")) {
         if (link.hash === "#" + active) link.setAttribute("aria-current", "page");
         else link.removeAttribute("aria-current");
@@ -361,6 +376,7 @@ cancelConfirmation.addEventListener("click", () => confirmation.close());
 byId("close-editor").addEventListener("click", () => editor.close());
 byId("cancel-editor").addEventListener("click", () => editor.close());
 byId("retry").addEventListener("click", loadList);
+byId("refresh-reservations").addEventListener("click", loadList);
 newButton.addEventListener("click", () => openEditor());
 window.addEventListener("hashchange", navigate);
 navigate();
