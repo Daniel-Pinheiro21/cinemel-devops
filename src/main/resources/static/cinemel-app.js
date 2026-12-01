@@ -105,10 +105,13 @@ async function api(path, method = "GET", body) {
     }
 
     const problem = await response.json().catch(() => null);
+    const hasReservationConflict = method !== "POST" && /^\/(assentos|sessoes)\/\d+$/.test(path);
     const messages = {
         400: "Confira os dados informados.",
         404: "O registro ou vínculo informado não existe mais.",
-        409: "Já existe um cadastro com esses dados."
+        409: hasReservationConflict
+            ? "Este registro tem reservas vinculadas e não pode ser alterado ou excluído."
+            : "Já existe um cadastro com esses dados."
     };
     const error = new Error(problem?.detail || messages[response.status] || "Não foi possível concluir a operação.");
     error.status = response.status;
