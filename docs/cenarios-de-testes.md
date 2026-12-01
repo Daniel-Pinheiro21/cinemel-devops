@@ -12,7 +12,7 @@
 | API de sessões | Enviar `POST /sessoes` com filme e sala cadastrados, formato `DOIS_D`, áudio `LEGENDADO` e preço 32,00 | HTTP 201, `Location`, ID e dados da sessão. A sessão é persistida com os vínculos e o preço esperados |
 | API de sessões | Enviar `POST /sessoes` com filme inexistente e sala cadastrada | HTTP 404, ausência de `Location` e quantidade de sessões preservada |
 | API de sessões | Enviar `POST /sessoes` com filme cadastrado e sala inexistente | HTTP 404, ausência de `Location` e quantidade de sessões preservada |
-| API de reservas | Reservar um lugar, repetir a reserva na mesma sessão e tentar reservar assento de outra sala | A primeira reserva retorna HTTP 201 com código. A duplicata retorna HTTP 409. Um assento de outra sala retorna HTTP 404. O mesmo lugar pode ser reservado em outra sessão, e a gestão preserva os vínculos das reservas |
+| API de reservas | Reservar um lugar, repetir a reserva, consultar a lista da Gestão e cancelar uma reserva | A primeira reserva retorna HTTP 201. A duplicata retorna HTTP 409. A Gestão mostra filme, sala, horário e assento. O cancelamento retorna HTTP 204 e libera só a sessão correspondente. Repetir um cancelamento antigo retorna HTTP 404 e preserva uma nova reserva do mesmo lugar |
 | API de cadastro (4 casos) | Criar, listar, consultar por ID, editar e excluir filme, sala, assento e sessão | Criação retorna HTTP 201 com localização. A atualização é persistida. Consultar, editar ou excluir novamente após a exclusão retorna HTTP 404 |
 | API de assentos | Cadastrar assento com sala inexistente | HTTP 404 |
 | API de reservas (4 casos) | Enviar JSON malformado, objeto vazio ou omitir cada um dos IDs | HTTP 400 |

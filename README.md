@@ -12,7 +12,7 @@ A interface do cliente apresenta a programação e permite reservar um assento s
 | Sessões | `/sessoes` | Exibição de um filme em uma sala, com horário, formato, áudio e preço |
 | Reservas | `/reservas` | Reserva de um assento em uma sessão e geração do código do comprovante |
 
-Na [aba Reservas da Gestão](https://cinemel-devops.onrender.com/gestao.html#reservas), `GET /reservas` lista filme, sala, horário e assento das reservas confirmadas. A lista é de consulta e não mostra códigos de comprovante.
+Na [aba Reservas da Gestão](https://cinemel-devops.onrender.com/gestao.html#reservas), `GET /reservas` lista filme, sala, horário e assento das reservas confirmadas. O botão **Cancelar reserva** pede confirmação e libera o lugar somente na sessão selecionada. A lista omite os códigos de comprovante.
 
 As rotas de filmes, salas, assentos e sessões permitem cadastrar, listar, consultar por ID, atualizar e excluir. Uma sessão só é cadastrada quando o filme e a sala informados existem. O cliente usa `GET /reservas/disponibilidade/{sessaoId}` para ver os lugares e `POST /reservas` para confirmar uma reserva.
 
@@ -26,6 +26,8 @@ As rotas de filmes, salas, assentos e sessões permitem cadastrar, listar, consu
 | RF04 | Cadastrar, listar, consultar por ID, atualizar e excluir sessões vinculadas a filmes e salas. |
 | RF05 | Consultar os horários e assentos de uma sessão, confirmar uma reserva sem pagamento e receber um comprovante. |
 | RF06 | Editar dados e preferências do perfil de demonstração no navegador. |
+| RF07 | Consultar reservas confirmadas na Gestão, com filme, sala, horário e assento. |
+| RF08 | Cancelar uma reserva pela Gestão após confirmação e liberar o assento somente na sessão correspondente. |
 
 ## Requisitos não funcionais
 

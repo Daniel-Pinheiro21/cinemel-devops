@@ -8,7 +8,9 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
+import java.util.List;
 
+import com.jayway.jsonpath.JsonPath;
 import com.cinemel.catalogo.Filme;
 import com.cinemel.catalogo.FilmeRepository;
 import com.cinemel.catalogo.StatusFilme;
@@ -79,6 +81,20 @@ class ReservaApiTest {
 
         api.perform(delete("/assentos/{id}", lugar)).andExpect(status().isConflict());
         api.perform(delete("/sessoes/{id}", sessao)).andExpect(status().isConflict());
+
+        String lista = api.perform(get("/reservas")).andExpect(status().isOk())
+                .andReturn().getResponse().getContentAsString();
+        List<String> referencias = JsonPath.read(lista, resumo + ".referencia");
+        String cancelar = "/reservas/" + sessao + "/" + lugar + "/" + referencias.get(0);
+        api.perform(delete(cancelar)).andExpect(status().isNoContent());
+        api.perform(get("/reservas/disponibilidade/{id}", sessao))
+                .andExpect(jsonPath("$[0].reservado").value(false));
+        api.perform(get("/reservas/disponibilidade/{id}", outraSessao))
+                .andExpect(jsonPath("$[0].reservado").value(true));
+        reservar(sessao, lugar).andExpect(status().isCreated());
+        api.perform(delete(cancelar)).andExpect(status().isNotFound());
+        api.perform(get("/reservas/disponibilidade/{id}", sessao))
+                .andExpect(jsonPath("$[0].reservado").value(true));
     }
 
     private ResultActions reservar(Long sessao, Long assento) throws Exception {

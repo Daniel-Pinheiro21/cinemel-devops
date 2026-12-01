@@ -163,13 +163,16 @@ function recordRow(section, item) {
     details.textContent = section.details(item).filter(Boolean).join(" · ");
     info.append(title, details);
     row.append(info);
-    if (section.readOnly) return row;
     const actions = document.createElement("div");
     actions.className = "record-actions";
-    actions.append(
-        actionButton("Editar", () => openEditor(item)),
-        actionButton("Excluir", () => askDelete(item), "delete")
-    );
+    if (section.readOnly) {
+        actions.append(actionButton("Cancelar reserva", () => askCancelReservation(item), "delete"));
+    } else {
+        actions.append(
+            actionButton("Editar", () => openEditor(item)),
+            actionButton("Excluir", () => askDelete(item), "delete")
+        );
+    }
     row.append(actions);
     return row;
 }
@@ -303,6 +306,19 @@ function askDelete(item) {
         title: "Excluir " + section.noun + "?",
         message: "O registro “" + section.name(item) + "” será removido.",
         label: "Excluir registro", success: "Registro excluído."
+    });
+}
+
+function askCancelReservation(item) {
+    confirmAction({
+        key: active,
+        path: "/reservas/" + item.sessaoId + "/" + item.assentoId + "/" + item.referencia,
+        method: "DELETE",
+        title: "Cancelar reserva?",
+        message: item.filme + " · " + sections.reservas.details(item).join(" · ")
+            + ". O assento será liberado apenas nessa sessão.",
+        label: "Confirmar cancelamento",
+        success: "Reserva cancelada. Assento liberado nesta sessão."
     });
 }
 

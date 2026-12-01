@@ -1,5 +1,6 @@
 package com.cinemel.reserva;
 
+import java.nio.charset.StandardCharsets;
 import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Set;
@@ -15,6 +16,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ProblemDetail;
 import org.springframework.http.ResponseEntity;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -39,8 +41,32 @@ class ReservaController {
 
     @GetMapping
     @Operation(summary = "Listar assentos reservados por sessão")
-    List<ReservaRepository.Resumo> listar() {
-        return reservas.listarResumos();
+    List<ReservaGestao> listar() {
+        return reservas.listarResumos().stream()
+                .map(resumo -> new ReservaGestao(resumo.getSessaoId(), resumo.getAssentoId(),
+                        resumo.getFilme(), resumo.getSala(), resumo.getDataHora(),
+                        resumo.getFileira(), resumo.getNumero(), referencia(resumo.getCodigo())))
+                .toList();
+    }
+
+    @DeleteMapping("/{sessaoId}/{assentoId}/{referencia}")
+    @Operation(summary = "Cancelar uma reserva e liberar o assento na sessão")
+    @Transactional
+    ResponseEntity<?> cancelar(@PathVariable Long sessaoId, @PathVariable Long assentoId,
+            @PathVariable UUID referencia) {
+        if (sessoes.buscarParaAlteracao(sessaoId).isEmpty()) {
+            return problema(HttpStatus.NOT_FOUND, "Sessão inexistente.");
+        }
+        Reserva reserva = reservas.findBySessaoIdAndAssentoId(sessaoId, assentoId).orElse(null);
+        if (reserva == null || !referencia(reserva.getCodigo()).equals(referencia)) {
+            return problema(HttpStatus.NOT_FOUND, "Essa reserva não existe mais. Atualize a lista.");
+        }
+        reservas.delete(reserva);
+        return ResponseEntity.noContent().build();
+    }
+
+    private UUID referencia(UUID codigo) {
+        return UUID.nameUUIDFromBytes(codigo.toString().getBytes(StandardCharsets.UTF_8));
     }
 
     @GetMapping("/disponibilidade/{sessaoId}")
@@ -98,5 +124,9 @@ class ReservaController {
     }
 
     record Comprovante(UUID codigo, String filme, String sala, LocalDateTime dataHora, String assento) {
+    }
+
+    record ReservaGestao(Long sessaoId, Long assentoId, String filme, String sala,
+            LocalDateTime dataHora, String fileira, int numero, UUID referencia) {
     }
 }
