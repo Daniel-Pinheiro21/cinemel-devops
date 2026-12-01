@@ -145,3 +145,10 @@ dialog p { margin-top: .65rem; }
     .booking-grid { grid-template-columns: minmax(220px, 1fr) 1.5fr; align-items: start; }
     .profile-layout { grid-template-columns: minmax(220px, .8fr) 1.65fr; }
 }
+
+#payment-method { width: 100%; margin-top: 6px; }
+#payment-preview { margin-top: 12px; padding: 12px; border: 1px solid var(--line); border-radius: 10px; }
+#payment-preview p { margin: 0 0 8px; }
+#pix-preview img, #pix-code { display: block; margin-bottom: 8px; }
+#pix-preview img { border-radius: 8px; }
+#pix-copy-status:empty { display: none; }

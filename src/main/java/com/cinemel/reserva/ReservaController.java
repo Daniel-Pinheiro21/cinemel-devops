@@ -96,7 +96,7 @@ class ReservaController {
     }
 
     @PostMapping
-    @Operation(summary = "Reservar um lugar sem pagamento")
+    @Operation(summary = "Reservar um lugar com simulação de pagamento opcional")
     @Transactional
     ResponseEntity<?> reservar(@RequestBody Pedido pedido) {
         if (pedido.sessaoId() == null || pedido.assentoId() == null) {
@@ -115,9 +115,10 @@ class ReservaController {
             return problema(HttpStatus.CONFLICT, "Esse assento já foi reservado para esta sessão.");
         }
 
-        Reserva reserva = reservas.save(new Reserva(sessao, assento));
+        Reserva reserva = reservas.save(new Reserva(sessao, assento, pedido.metodoPagamento()));
         Comprovante comprovante = new Comprovante(reserva.getCodigo(), sessao.getFilme().getTitulo(),
-                sessao.getSala().getNome(), sessao.getDataHora(), assento.getFileira() + assento.getNumero());
+                sessao.getSala().getNome(), sessao.getDataHora(), assento.getFileira() + assento.getNumero(),
+                pedido.metodoPagamento());
         return ResponseEntity.status(HttpStatus.CREATED).body(comprovante);
     }
 
@@ -128,13 +129,14 @@ class ReservaController {
     record Situacao(boolean ativa) {
     }
 
-    record Pedido(Long sessaoId, Long assentoId) {
+    record Pedido(Long sessaoId, Long assentoId, PagamentoSimulado.Metodo metodoPagamento) {
     }
 
     record Lugar(Long id, String fileira, int numero, boolean reservado) {
     }
 
-    record Comprovante(UUID codigo, String filme, String sala, LocalDateTime dataHora, String assento) {
+    record Comprovante(UUID codigo, String filme, String sala, LocalDateTime dataHora, String assento,
+            PagamentoSimulado.Metodo metodoPagamento) {
     }
 
     record ReservaGestao(Long sessaoId, Long assentoId, String filme, String sala,

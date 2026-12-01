@@ -5,8 +5,8 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="theme-color" content="#080809">
     <title>CineMel | Cinema e reservas</title>
-    <link rel="stylesheet" href="/cinemel-cliente.css?v=destaques">
-    <script defer src="/cinemel-cliente.js?v=destaques"></script>
+    <link rel="stylesheet" href="/cinemel-cliente.css?v=pagamento-demo">
+    <script defer src="/cinemel-cliente.js?v=pagamento-demo"></script>
 </head>
 <body>
     <header class="masthead frame">
@@ -81,7 +81,7 @@
         <section id="comprar" hidden aria-labelledby="booking-title">
             <div class="page-title">
                 <h1 id="booking-title">Reserve seu lugar</h1>
-                <p>Escolha o filme, a sessão e o assento. A reserva é feita sem pagamento.</p>
+                <p>Escolha o filme, a sessão e o assento. Você pode confirmar sem cobrança ou simular um pagamento.</p>
             </div>
             <div class="booking-grid">
                 <div class="panel">
@@ -216,6 +216,24 @@
     <dialog id="confirmation" aria-labelledby="confirmation-title">
         <h2 id="confirmation-title">Confirmar reserva?</h2>
         <p id="confirmation-summary"></p>
+        <label for="payment-method">Pagamento opcional</label>
+        <select id="payment-method">
+            <option value="">Reservar sem cobrança</option>
+            <option value="PIX">Pix (simulação)</option>
+            <option value="CREDITO">Cartão de crédito (simulação)</option>
+            <option value="DEBITO">Cartão de débito (simulação)</option>
+            <option value="BOLETO">Boleto (simulação)</option>
+        </select>
+        <div id="payment-preview" hidden>
+            <p>Modo demonstração. Nenhum valor será cobrado.</p>
+            <div id="pix-preview" hidden>
+                <img src="/pix-demonstracao.png" width="116" height="116" alt="QR Code com o código de demonstração do CineMel">
+                <p>QR Code ilustrativo, sem chave Pix.</p>
+                <code id="pix-code">CINEMEL-DEMO-PIX-6F4A9C13</code>
+                <button type="button" id="copy-pix">Copiar código de exemplo</button>
+                <p id="pix-copy-status" role="status"></p>
+            </div>
+        </div>
         <p id="confirmation-error" role="alert"></p>
         <div class="dialog-actions">
             <button type="button" id="cancel" class="secondary">Voltar</button>
@@ -225,6 +243,7 @@
     <dialog id="receipt-dialog" aria-labelledby="receipt-title">
         <h2 id="receipt-title">Reserva confirmada</h2>
         <p id="receipt-summary"></p>
+        <p id="receipt-payment" hidden></p>
         <p id="receipt-code" class="code"></p>
         <div class="dialog-actions">
             <button type="button" id="open-profile" class="primary">Ver minhas reservas</button>

@@ -29,6 +29,7 @@ As rotas de filmes, salas, assentos e sessões permitem cadastrar, listar, consu
 | RF07 | Consultar reservas confirmadas na Gestão, com filme, sala, horário e assento. |
 | RF08 | Cancelar uma reserva pela Gestão após confirmação e liberar o assento somente na sessão correspondente. |
 | RF09 | Conferir no servidor a validade dos comprovantes locais e ocultar as reservas canceladas no Perfil. |
+| RF10 | Simular opcionalmente pagamento por Pix, cartão de crédito, cartão de débito ou boleto ao confirmar a reserva. O Pix exibe QR Code e código copiável de exemplo. |
 
 ## Requisitos não funcionais
 
@@ -39,6 +40,7 @@ As rotas de filmes, salas, assentos e sessões permitem cadastrar, listar, consu
 | RNF03 | Os dados do ambiente hospedado são persistidos em PostgreSQL. |
 | RNF04 | O GitHub Actions executa a suíte automatizada antes de construir a imagem Docker. O deploy automático da `main` depende da aprovação da CI. |
 | RNF05 | A interface web adapta a navegação e os formulários a telas pequenas. |
+| RNF06 | A simulação dispensa a coleta de dados bancários e de cartão e funciona sem serviços de pagamento externos. |
 
 ## Regras de negócio
 
@@ -52,6 +54,7 @@ As rotas de filmes, salas, assentos e sessões permitem cadastrar, listar, consu
 | RN06 | O tipo do assento pode ser `NORMAL`, `PCD`, `OBESO` ou `ACOMPANHANTE`. |
 | RN07 | Cada assento pertence à sala da sessão e só pode ser reservado uma vez por sessão. Uma tentativa concorrente de reservar o mesmo lugar retorna HTTP 409. |
 | RN08 | A área de gestão bloqueia a edição e a exclusão de uma sessão ou assento vinculados a reservas. |
+| RN09 | A reserva pode ser confirmada diretamente ou após a confirmação da simulação pelo usuário. O QR Code e o código exibem apenas um texto de demonstração e o fluxo é concluído sem cobrança. |
 
 ### Reenvio de requisições
 
@@ -67,8 +70,9 @@ Repetir um `GET` apenas consulta os dados. Repetir um `POST` válido para filmes
 | RD04 | Sessão | Filme e sala existentes, data e hora, formato, áudio e preço base | O preço admite até 10 dígitos, sendo 2 decimais |
 | RD05 | Reserva | Sessão existente e assento da sala correspondente | Código UUID gerado pelo sistema e combinação única de sessão e assento |
 | RD06 | Perfil local | Nome e sobrenome | Foto de demonstração, data de nascimento, sexo, telefones, endereço e preferências. As alterações ficam no navegador |
+| RD07 | Pagamento simulado | Método (`PIX`, `CREDITO`, `DEBITO` ou `BOLETO`) quando há simulação | Campo opcional na reserva. O código ilustrativo do Pix é fixo e não é persistido. |
 
-Filmes, salas, assentos e sessões têm IDs numéricos. Uma sala pode ter vários assentos e sessões, e um filme pode aparecer em várias sessões. A reserva usa um código UUID e dispensa nome, conta e dados de pagamento.
+Filmes, salas, assentos e sessões têm IDs numéricos. Uma sala pode ter vários assentos e sessões, e um filme pode aparecer em várias sessões. A reserva usa um código UUID e dispensa nome, conta e dados bancários ou de cartão.
 
 ## Executar a API
 

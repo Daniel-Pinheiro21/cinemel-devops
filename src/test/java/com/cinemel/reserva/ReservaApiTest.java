@@ -81,7 +81,12 @@ class ReservaApiTest {
         api.perform(get("/reservas/disponibilidade/{id}", sessao))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$[0].reservado").value(true));
-        reservar(outraSessao, lugar).andExpect(status().isCreated());
+        api.perform(post("/reservas").contentType(MediaType.APPLICATION_JSON)
+                .content("""
+                        {"sessaoId": %d, "assentoId": %d, "metodoPagamento": "PIX"}
+                        """.formatted(outraSessao, lugar)))
+                .andExpect(status().isCreated())
+                .andExpect(jsonPath("$.metodoPagamento").value("PIX"));
 
         api.perform(delete("/assentos/{id}", lugar)).andExpect(status().isConflict());
         api.perform(delete("/sessoes/{id}", sessao)).andExpect(status().isConflict());

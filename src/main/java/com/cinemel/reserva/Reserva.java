@@ -4,6 +4,7 @@ import java.util.UUID;
 
 import com.cinemel.sala.Assento;
 import com.cinemel.sessao.Sessao;
+import jakarta.persistence.Embedded;
 import jakarta.persistence.Entity;
 import jakarta.persistence.FetchType;
 import jakarta.persistence.GeneratedValue;
@@ -31,12 +32,16 @@ class Reserva {
     @JoinColumn(name = "assento_id", nullable = false)
     private Assento assento;
 
+    @Embedded
+    private PagamentoSimulado pagamento;
+
     protected Reserva() {
     }
 
-    Reserva(Sessao sessao, Assento assento) {
+    Reserva(Sessao sessao, Assento assento, PagamentoSimulado.Metodo metodo) {
         this.sessao = sessao;
         this.assento = assento;
+        this.pagamento = metodo == null ? null : new PagamentoSimulado(metodo);
     }
 
     UUID getCodigo() {

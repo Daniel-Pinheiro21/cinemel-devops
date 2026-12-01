@@ -416,7 +416,27 @@ async function renderReceipts() {
     }
 }
 
+const paymentMethod = byId("payment-method");
+
+paymentMethod.onchange = () => {
+    byId("payment-preview").hidden = !paymentMethod.value;
+    byId("pix-preview").hidden = paymentMethod.value !== "PIX";
+    byId("pix-copy-status").textContent = "";
+    confirm.textContent = paymentMethod.value ? "Simular e confirmar reserva" : "Confirmar reserva";
+};
+byId("copy-pix").onclick = async () => {
+    const status = byId("pix-copy-status");
+    try {
+        await navigator.clipboard.writeText(byId("pix-code").textContent);
+        status.textContent = "Código de exemplo copiado.";
+    } catch {
+        status.textContent = "Selecione o código acima para copiar.";
+    }
+};
+
 review.onclick = () => {
+    paymentMethod.value = "";
+    paymentMethod.onchange();
     if (!activeSeat) return;
     byId("confirmation-summary").textContent = movieSelect.selectedOptions[0].textContent
         + " · " + sessionSelect.selectedOptions[0].textContent + " · Assento " + seatName(activeSeat);
@@ -437,9 +457,11 @@ confirm.onclick = async () => {
     submitting = true;
     confirm.disabled = true;
     cancel.disabled = true;
+    paymentMethod.disabled = true;
     try {
         const receipt = await request("/reservas", {
-            sessaoId: Number(sessionSelect.value), assentoId: activeSeat.id
+            sessaoId: Number(sessionSelect.value), assentoId: activeSeat.id,
+            metodoPagamento: paymentMethod.value || null
         });
         try {
             localStorage.setItem(storageKey, JSON.stringify([receipt, ...receipts()]));
@@ -447,6 +469,10 @@ confirm.onclick = async () => {
             byId("receipts-status").textContent = "O navegador bloqueou o histórico local.";
         }
         byId("receipt-summary").textContent = receiptSummary(receipt);
+        const payment = byId("receipt-payment");
+        payment.hidden = !receipt.metodoPagamento;
+        payment.textContent = receipt.metodoPagamento
+            ? paymentMethod.selectedOptions[0].textContent + " · Sem cobrança." : "";
         byId("receipt-code").textContent = receipt.codigo;
         confirmation.close();
         receiptDialog.showModal();
@@ -458,6 +484,7 @@ confirm.onclick = async () => {
     } finally {
         submitting = false;
         cancel.disabled = false;
+        paymentMethod.disabled = false;
     }
 };
 byId("open-profile").onclick = () => {
