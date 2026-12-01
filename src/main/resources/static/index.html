@@ -5,8 +5,8 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="theme-color" content="#080809">
     <title>CineMel | Cinema e reservas</title>
-    <link rel="stylesheet" href="/cinemel-cliente.css">
-    <script defer src="/cinemel-cliente.js?v=status-reserva"></script>
+    <link rel="stylesheet" href="/cinemel-cliente.css?v=destaques">
+    <script defer src="/cinemel-cliente.js?v=destaques"></script>
 </head>
 <body>
     <header class="masthead frame">
@@ -18,9 +18,13 @@
             <h1 id="home-title" class="home-title">Escolha seu próximo filme</h1>
             <article class="feature">
                 <img id="feature-image" src="/os-seis-sem-futuro.png" alt="Pôster do filme Os Seis Sem Futuro" fetchpriority="high">
+                <div class="feature-nav" id="feature-nav" hidden>
+                    <button type="button" id="feature-prev" aria-label="Filme anterior">&#8249;</button>
+                    <button type="button" id="feature-next" aria-label="Próximo filme">&#8250;</button>
+                </div>
                 <div class="feature-copy">
                     <p class="feature-meta" id="feature-year">Em cartaz · 2026</p>
-                    <h2 id="feature-title">Os Seis Sem Futuro</h2>
+                    <h2 id="feature-title" aria-live="polite">Os Seis Sem Futuro</h2>
                     <p class="tagline" id="feature-tagline">O futuro era promissor. Até eles se conhecerem.</p>
                     <div class="feature-actions">
                         <button class="primary" id="feature-book" type="button">Ver sessões</button>
@@ -31,7 +35,7 @@
             <section class="catalogue" aria-labelledby="showtimes-title">
                 <header class="section-line">
                     <h2 id="showtimes-title">Próximas sessões</h2>
-                    <a href="#filmes">Todos os filmes</a>
+                    <a href="#filmes">Ver filmes</a>
                 </header>
                 <p id="home-status" role="status">Carregando sessões…</p>
                 <ul id="home-showtimes" class="showtimes"></ul>
@@ -44,8 +48,7 @@
                 <p>Veja o que está em cartaz e o que vem por aí.</p>
             </div>
             <div class="filters" aria-label="Filtrar por situação">
-                <button type="button" data-filter="todos" aria-pressed="true">Todos</button>
-                <button type="button" data-filter="EM_CARTAZ" aria-pressed="false">Em cartaz</button>
+                <button type="button" data-filter="EM_CARTAZ" aria-pressed="true">Em cartaz</button>
                 <button type="button" data-filter="EM_BREVE" aria-pressed="false">Em breve</button>
             </div>
             <p id="catalogue-status" role="status">Carregando filmes…</p>
@@ -53,7 +56,7 @@
         </section>
 
         <section id="detalhes" hidden aria-labelledby="film-title">
-            <a class="back-link" href="#filmes">‹ Todos os filmes</a>
+            <a class="back-link" href="#filmes">‹ Ver filmes</a>
             <article class="film-detail">
                 <figure class="film-poster" id="film-poster">
                     <img id="film-image" alt="">

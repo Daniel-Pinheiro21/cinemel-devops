@@ -13,6 +13,7 @@ const movieDetails = new Map([
     [featuredTitle, {
         year: "2026",
         genre: "Comédia, tragédia e desemprego",
+        tagline: "O futuro era promissor. Até eles se conhecerem.",
         rating: "IMDb: 6,7/10 — Avaliado pelos próprios protagonistas."
     }],
     ["Orelha: O Último Latido", {
@@ -46,7 +47,7 @@ const showAudio = { DUBLADO: "Dublado", LEGENDADO: "Legendado" };
 let movies = [];
 let sessions = [];
 let catalogueLoaded = false;
-let filter = "todos";
+let filter = "EM_CARTAZ";
 let receiptFilter = "proximas";
 let receiptVersion = 0;
 let activeSeat;
@@ -129,7 +130,7 @@ function allowedPoster(url) {
 function renderCatalogue() {
     const status = byId("catalogue-status");
     const list = byId("catalogue");
-    const visible = movies.filter(movie => filter === "todos" || movie.status === filter);
+    const visible = movies.filter(movie => movie.status === filter);
     list.replaceChildren();
     status.textContent = visible.length ? "" : "Nenhum filme nesta categoria.";
 
@@ -493,6 +494,38 @@ for (const button of document.querySelectorAll("[data-receipts]")) {
     };
 }
 
+function setupFeaturedMovies() {
+    const highlights = movies.filter(movie => movie.status === "EM_CARTAZ" && posterFor(movie));
+    const preferredIndex = highlights.findIndex(movie => movie.titulo === featuredTitle);
+    if (preferredIndex > 0) {
+        highlights.unshift(...highlights.splice(preferredIndex, 1));
+    }
+    if (!highlights.length) return;
+
+    let index = 0;
+    const renderHighlight = () => {
+        const movie = highlights[index];
+        const details = movieDetails.get(movie.titulo);
+        const image = byId("feature-image");
+        image.src = posterFor(movie);
+        image.alt = "Pôster do filme " + movie.titulo;
+        const year = details?.year || movie.dataEstreia?.slice(0, 4);
+        byId("feature-year").textContent = year ? "Em cartaz · " + year : "Em cartaz";
+        byId("feature-title").textContent = movie.titulo;
+        byId("feature-tagline").textContent = details?.tagline || "";
+        byId("feature-book").onclick = () => chooseMovie(movie.id);
+        byId("feature-details").onclick = () => { location.hash = "filme/" + movie.id; };
+    };
+    const advance = direction => {
+        index = (index + direction + highlights.length) % highlights.length;
+        renderHighlight();
+    };
+    byId("feature-prev").onclick = () => advance(-1);
+    byId("feature-next").onclick = () => advance(1);
+    byId("feature-nav").hidden = highlights.length < 2;
+    renderHighlight();
+}
+
 async function loadCatalogue() {
     try {
         [movies, sessions] = await Promise.all([request("/filmes"), request("/sessoes")]);
@@ -500,10 +533,7 @@ async function loadCatalogue() {
         sessions = sessions.filter(session => session.dataHora > cinemaNow());
         sessions.sort((first, second) => first.dataHora.localeCompare(second.dataHora));
         const featured = movies.find(movie => movie.titulo === featuredTitle);
-        if (featured) {
-            byId("feature-book").onclick = () => chooseMovie(featured.id);
-            byId("feature-details").onclick = () => { location.hash = "filme/" + featured.id; };
-        }
+        setupFeaturedMovies();
         setOptions(movieSelect, movies, "Escolha um filme", movie => movie.titulo, featured?.id);
         renderCatalogue();
         renderShowtimes("home-showtimes", "home-status", sessions.slice(0, 4), true);
