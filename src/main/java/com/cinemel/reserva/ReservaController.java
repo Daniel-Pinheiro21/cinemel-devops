@@ -12,6 +12,7 @@ import com.cinemel.sessao.Sessao;
 import com.cinemel.sessao.SessaoRepository;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
+import org.springframework.http.CacheControl;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ProblemDetail;
 import org.springframework.http.ResponseEntity;
@@ -69,6 +70,13 @@ class ReservaController {
         return UUID.nameUUIDFromBytes(codigo.toString().getBytes(StandardCharsets.UTF_8));
     }
 
+    @GetMapping("/{codigo}/status")
+    @Operation(summary = "Verificar se um comprovante ainda corresponde a uma reserva")
+    ResponseEntity<Situacao> consultarSituacao(@PathVariable UUID codigo) {
+        return ResponseEntity.ok().cacheControl(CacheControl.noStore())
+                .body(new Situacao(reservas.existsById(codigo)));
+    }
+
     @GetMapping("/disponibilidade/{sessaoId}")
     @Operation(summary = "Consultar lugares disponíveis na sessão")
     @Transactional(readOnly = true)
@@ -115,6 +123,9 @@ class ReservaController {
 
     private ResponseEntity<ProblemDetail> problema(HttpStatus status, String mensagem) {
         return ResponseEntity.status(status).body(ProblemDetail.forStatusAndDetail(status, mensagem));
+    }
+
+    record Situacao(boolean ativa) {
     }
 
     record Pedido(Long sessaoId, Long assentoId) {

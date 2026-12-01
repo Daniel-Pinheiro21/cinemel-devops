@@ -48,6 +48,7 @@ let sessions = [];
 let catalogueLoaded = false;
 let filter = "todos";
 let receiptFilter = "proximas";
+let receiptVersion = 0;
 let activeSeat;
 let mapVersion = 0;
 let submitting = false;
@@ -359,17 +360,32 @@ function receiptSummary(receipt) {
         + " · " + receipt.sala + " · Assento " + receipt.assento;
 }
 
-function renderReceipts() {
+async function renderReceipts() {
+    const version = ++receiptVersion;
     const list = byId("receipts");
+    const status = byId("receipts-status");
     const now = cinemaNow();
     const upcoming = receiptFilter === "proximas";
-    const saved = receipts().filter(receipt => receipt?.dataHora && typeof receipt.codigo === "string"
+    const candidates = receipts().filter(receipt => receipt?.dataHora && typeof receipt.codigo === "string"
         && (upcoming ? receipt.dataHora > now : receipt.dataHora <= now));
-    saved.sort((first, second) => upcoming ? first.dataHora.localeCompare(second.dataHora)
-        : second.dataHora.localeCompare(first.dataHora));
     list.replaceChildren();
     byId("copy-status").textContent = "";
-    byId("receipts-status").textContent = saved.length ? ""
+    byId("profile-book").hidden = true;
+    status.textContent = candidates.length ? "Conferindo reservas…" : "";
+
+    let saved;
+    try {
+        const statuses = await Promise.all(candidates.map(receipt =>
+            request("/reservas/" + encodeURIComponent(receipt.codigo) + "/status")));
+        if (version !== receiptVersion) return;
+        saved = candidates.filter((receipt, index) => statuses[index].ativa);
+    } catch {
+        if (version === receiptVersion) status.textContent = "Não foi possível conferir as reservas. Atualize a página para tentar novamente.";
+        return;
+    }
+    saved.sort((first, second) => upcoming ? first.dataHora.localeCompare(second.dataHora)
+        : second.dataHora.localeCompare(first.dataHora));
+    status.textContent = saved.length ? ""
         : upcoming ? "Você ainda não tem reservas para as próximas sessões." : "Nenhuma reserva no histórico.";
     byId("profile-book").hidden = !upcoming || saved.length > 0;
     for (const receipt of saved) {
@@ -451,6 +467,9 @@ byId("feature-book").onclick = () => chooseMovie();
 byId("feature-details").onclick = () => { location.hash = "filmes"; };
 movieSelect.onchange = () => loadSessionsForMovie();
 sessionSelect.onchange = refreshSeats;
+window.addEventListener("focus", () => {
+    if (location.hash === "#perfil") renderReceipts();
+});
 window.addEventListener("hashchange", () => {
     showPage();
     window.scrollTo(0, 0);

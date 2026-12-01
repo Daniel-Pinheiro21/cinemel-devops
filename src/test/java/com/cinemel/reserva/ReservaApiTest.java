@@ -61,9 +61,13 @@ class ReservaApiTest {
                 Formato.DOIS_D, Audio.LEGENDADO, BigDecimal.TEN)).getId();
 
         reservar(sessao, outroLugar).andExpect(status().isNotFound());
-        reservar(sessao, lugar).andExpect(status().isCreated())
+        String comprovante = reservar(sessao, lugar).andExpect(status().isCreated())
                 .andExpect(jsonPath("$.codigo").isString())
-                .andExpect(jsonPath("$.assento").value("A1"));
+                .andExpect(jsonPath("$.assento").value("A1"))
+                .andReturn().getResponse().getContentAsString();
+        String codigo = JsonPath.read(comprovante, "$.codigo");
+        api.perform(get("/reservas/{codigo}/status", codigo))
+                .andExpect(status().isOk()).andExpect(jsonPath("$.ativa").value(true));
         reservar(sessao, lugar).andExpect(status().isConflict());
         String resumo = "$[?(@.sessaoId == " + sessao + ")]";
         api.perform(get("/reservas"))
@@ -87,6 +91,8 @@ class ReservaApiTest {
         List<String> referencias = JsonPath.read(lista, resumo + ".referencia");
         String cancelar = "/reservas/" + sessao + "/" + lugar + "/" + referencias.get(0);
         api.perform(delete(cancelar)).andExpect(status().isNoContent());
+        api.perform(get("/reservas/{codigo}/status", codigo))
+                .andExpect(status().isOk()).andExpect(jsonPath("$.ativa").value(false));
         api.perform(get("/reservas/disponibilidade/{id}", sessao))
                 .andExpect(jsonPath("$[0].reservado").value(false));
         api.perform(get("/reservas/disponibilidade/{id}", outraSessao))

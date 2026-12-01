@@ -28,6 +28,7 @@ As rotas de filmes, salas, assentos e sessões permitem cadastrar, listar, consu
 | RF06 | Editar dados e preferências do perfil de demonstração no navegador. |
 | RF07 | Consultar reservas confirmadas na Gestão, com filme, sala, horário e assento. |
 | RF08 | Cancelar uma reserva pela Gestão após confirmação e liberar o assento somente na sessão correspondente. |
+| RF09 | Conferir no servidor a validade dos comprovantes locais e ocultar as reservas canceladas no Perfil. |
 
 ## Requisitos não funcionais
 
