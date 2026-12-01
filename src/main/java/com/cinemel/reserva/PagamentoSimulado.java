@@ -6,9 +6,9 @@ import jakarta.persistence.EnumType;
 import jakarta.persistence.Enumerated;
 
 @Embeddable
-class PagamentoSimulado {
+public class PagamentoSimulado {
 
-    enum Metodo { PIX, CREDITO, DEBITO, BOLETO }
+    public enum Metodo { PIX, CREDITO, DEBITO, BOLETO }
 
     @Enumerated(EnumType.STRING)
     @Column(name = "metodo_pagamento_simulado", length = 16)

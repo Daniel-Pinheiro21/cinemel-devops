@@ -92,6 +92,9 @@ class ReservaApiTest {
         api.perform(delete("/sessoes/{id}", sessao)).andExpect(status().isConflict());
 
         String lista = api.perform(get("/reservas")).andExpect(status().isOk())
+                .andExpect(jsonPath(resumo + ".metodoPagamento", org.hamcrest.Matchers.contains(org.hamcrest.Matchers.nullValue())))
+                .andExpect(jsonPath("$[?(@.sessaoId == " + outraSessao + ")].metodoPagamento",
+                        org.hamcrest.Matchers.contains("PIX")))
                 .andReturn().getResponse().getContentAsString();
         List<String> referencias = JsonPath.read(lista, resumo + ".referencia");
         String cancelar = "/reservas/" + sessao + "/" + lugar + "/" + referencias.get(0);

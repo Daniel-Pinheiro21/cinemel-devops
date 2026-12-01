@@ -83,7 +83,13 @@ const sections = {
         details: item => [
             item.sala,
             new Date(item.dataHora).toLocaleString("pt-BR", { dateStyle: "short", timeStyle: "short" }),
-            "Assento " + item.fileira + item.numero
+            "Assento " + item.fileira + item.numero,
+            ({
+                PIX: "Pix simulado",
+                CREDITO: "Crédito simulado",
+                DEBITO: "Débito simulado",
+                BOLETO: "Boleto simulado"
+            })[item.metodoPagamento] ?? "Sem cobrança"
         ]
     }
 };

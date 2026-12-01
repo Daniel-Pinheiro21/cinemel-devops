@@ -13,7 +13,7 @@ public interface ReservaRepository extends JpaRepository<Reserva, UUID> {
 
     @Query("""
             select r.codigo as codigo, s.id as sessaoId, f.titulo as filme, sala.nome as sala, s.dataHora as dataHora,
-                   a.id as assentoId, a.fileira as fileira, a.numero as numero
+                   a.id as assentoId, a.fileira as fileira, a.numero as numero, r.pagamento.metodo as metodoPagamento
             from Reserva r
             join r.sessao s join s.filme f join s.sala sala join r.assento a
             order by s.dataHora desc, s.id, a.fileira, a.numero
@@ -29,6 +29,7 @@ public interface ReservaRepository extends JpaRepository<Reserva, UUID> {
         LocalDateTime getDataHora();
         String getFileira();
         Integer getNumero();
+        PagamentoSimulado.Metodo getMetodoPagamento();
     }
 
     Optional<Reserva> findBySessaoIdAndAssentoId(Long sessaoId, Long assentoId);

@@ -46,7 +46,8 @@ class ReservaController {
         return reservas.listarResumos().stream()
                 .map(resumo -> new ReservaGestao(resumo.getSessaoId(), resumo.getAssentoId(),
                         resumo.getFilme(), resumo.getSala(), resumo.getDataHora(),
-                        resumo.getFileira(), resumo.getNumero(), referencia(resumo.getCodigo())))
+                        resumo.getFileira(), resumo.getNumero(), resumo.getMetodoPagamento(),
+                        referencia(resumo.getCodigo())))
                 .toList();
     }
 
@@ -140,6 +141,7 @@ class ReservaController {
     }
 
     record ReservaGestao(Long sessaoId, Long assentoId, String filme, String sala,
-            LocalDateTime dataHora, String fileira, int numero, UUID referencia) {
+            LocalDateTime dataHora, String fileira, int numero, PagamentoSimulado.Metodo metodoPagamento,
+            UUID referencia) {
     }
 }

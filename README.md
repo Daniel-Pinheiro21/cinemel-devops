@@ -26,7 +26,7 @@ As rotas de filmes, salas, assentos e sessões permitem cadastrar, listar, consu
 | RF04 | Cadastrar, listar, consultar por ID, atualizar e excluir sessões vinculadas a filmes e salas. |
 | RF05 | Consultar os horários e assentos de uma sessão, confirmar uma reserva sem pagamento e receber um comprovante. |
 | RF06 | Editar dados e preferências do perfil de demonstração no navegador. |
-| RF07 | Consultar reservas confirmadas na Gestão, com filme, sala, horário e assento. |
+| RF07 | Consultar reservas confirmadas na Gestão, com filme, sala, horário, assento e método de pagamento simulado ou indicação de reserva sem cobrança. |
 | RF08 | Cancelar uma reserva pela Gestão após confirmação e liberar o assento somente na sessão correspondente. |
 | RF09 | Conferir no servidor a validade dos comprovantes locais e ocultar as reservas canceladas no Perfil. |
 | RF10 | Simular opcionalmente pagamento por Pix, cartão de crédito, cartão de débito ou boleto ao confirmar a reserva. O Pix exibe QR Code e código copiável de exemplo. |
