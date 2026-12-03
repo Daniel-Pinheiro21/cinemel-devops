@@ -88,3 +88,17 @@ No Windows, execute `.\mvnw.cmd spring-boot:run`. No Linux ou macOS, execute `./
 ## API hospedada
 
 O Render acompanha a branch `main` e publica os commits após a CI passar. O serviço gratuito pode demorar para responder à primeira requisição após um período ocioso. [Interface web](https://cinemel-devops.onrender.com/) · [Swagger](https://cinemel-devops.onrender.com/docs)
+
+## Proposta de observabilidade
+
+Se a confirmação de reservas ficar lenta, a telemetria ajudaria a perceber o problema, localizar a etapa mais demorada e medir o efeito da correção. As ferramentas abaixo são propostas para o CineMel.
+
+| Ferramenta | Aplicação no CineMel |
+|---|---|
+| Prometheus | Coletar métricas de latência de `POST /reservas` e contagens de respostas `201`, `409` e `500`. |
+| Grafana | Exibir a evolução do tempo de resposta e alertar se a lentidão persistir por vários minutos. |
+| Elastic Stack (ELK) | Centralizar logs com horário, resultado, motivo da falha e identificador da requisição, sem incluir códigos de comprovante. |
+| OpenTelemetry | Instrumentar a API e o acesso ao banco para gerar traces e medir quanto tempo cada etapa da reserva levou. |
+
+Um `409` pode ocorrer quando o assento já foi reservado na mesma sessão. Um aumento de `500` indica falhas internas a investigar. Se um alerta de latência disparar, a equipe pode consultar os logs, usar os traces para descobrir se a demora está na API ou no banco e comparar as métricas antes e depois da correção.
+
