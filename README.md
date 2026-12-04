@@ -91,14 +91,13 @@ O Render acompanha a branch `main` e publica os commits após a CI passar. O ser
 
 ## Proposta de observabilidade
 
-Se a confirmação de reservas ficar lenta, a telemetria ajudaria a perceber o problema, localizar a etapa mais demorada e medir o efeito da correção. As ferramentas abaixo são propostas para o CineMel.
+Observabilidade é entender o que acontece dentro do sistema usando a telemetria que ele gera. No CineMel, uma **métrica** mostra se muitas reservas estão ficando lentas, um **log** registra o resultado de uma tentativa e um **trace** acompanha essa tentativa pelas etapas da API e do banco. A integração das ferramentas abaixo é uma proposta.
 
-| Ferramenta | Aplicação no CineMel |
-|---|---|
-| Prometheus | Coletar métricas de latência de `POST /reservas` e contagens de respostas `201`, `409` e `500`. |
-| Grafana | Exibir a evolução do tempo de resposta e alertar se a lentidão persistir por vários minutos. |
-| Elastic Stack (ELK) | Centralizar logs com horário, resultado, motivo da falha e identificador da requisição, sem incluir códigos de comprovante. |
-| OpenTelemetry | Instrumentar a API e o acesso ao banco para gerar traces e medir quanto tempo cada etapa da reserva levou. |
+| Ferramenta | O que faz | Como usar no CineMel |
+|---|---|---|
+| Prometheus | Coleta e armazena métricas ao longo do tempo. | Acompanhar o tempo de resposta de `POST /reservas` e contar respostas `201`, `409` e `500`. |
+| Grafana | Consulta fontes de dados e exibe painéis. Também pode avaliar regras de alerta. | Mostrar o tempo de resposta no painel e avisar se a lentidão persistir por vários minutos. |
+| Elastic Stack (ELK) | Reúne ferramentas para processar, indexar e consultar logs. O Logstash processa os eventos, o Elasticsearch os indexa e o Kibana permite explorá-los. | Pesquisar tentativas por horário, resultado ou identificador da requisição, sem registrar códigos de comprovante. |
+| OpenTelemetry | Instrumenta aplicações para gerar e exportar telemetria, incluindo traces, métricas e logs. | Acompanhar a confirmação de uma reserva em um trace e medir quanto tempo foi gasto na API e na consulta ao banco. |
 
-Um `409` pode ocorrer quando o assento já foi reservado na mesma sessão. Um aumento de `500` indica falhas internas a investigar. Se um alerta de latência disparar, a equipe pode consultar os logs, usar os traces para descobrir se a demora está na API ou no banco e comparar as métricas antes e depois da correção.
-
+Por exemplo, se as confirmações começarem a demorar, o painel e o alerta ajudam a detectar o problema antes de surgirem muitas falhas. A equipe consulta os logs para identificar tentativas afetadas e examina os traces para localizar a demora. Depois da correção, compara as métricas de antes e depois. Um `409` pode ser esperado quando o lugar já está ocupado. Um aumento de `500` indica falhas internas a investigar.
