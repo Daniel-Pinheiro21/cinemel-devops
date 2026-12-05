@@ -1,6 +1,9 @@
 # CineMel
 
-**Projeto acadêmico concluído.** O CineMel foi desenvolvido para a disciplina de Engenharia de Software. O repositório fica como registro do trabalho e não tem manutenção prevista.
+> [!WARNING]
+> **Projeto acadêmico concluído.** O CineMel foi desenvolvido para a disciplina de Engenharia de Software. Este repositório registra o trabalho entregue e não tem manutenção prevista.
+>
+> A demonstração continua disponível para avaliação. [Abrir CineMel](https://cinemel-devops.onrender.com/) · [Abrir Gestão de reservas](https://cinemel-devops.onrender.com/gestao.html#reservas)
 
 API REST para gerenciar o catálogo de filmes e a programação de um cinema. É uma aplicação Java com Spring Boot, Spring MVC, Spring Data JPA, PostgreSQL e Swagger.
 
