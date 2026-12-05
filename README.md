@@ -1,8 +1,10 @@
 # CineMel
 
+**Projeto acadêmico concluído.** O CineMel foi desenvolvido para a disciplina de Engenharia de Software. O repositório fica como registro do trabalho e não tem manutenção prevista.
+
 API REST para gerenciar o catálogo de filmes e a programação de um cinema. É uma aplicação Java com Spring Boot, Spring MVC, Spring Data JPA, PostgreSQL e Swagger.
 
-A interface do cliente apresenta a programação e permite reservar um assento sem pagamento. A barra inferior dá acesso a Início, Filmes, Comprar e Perfil. A ficha do filme agrupa as sessões por dia e informa sala, formato e áudio. O Perfil separa reservas futuras do histórico e permite copiar os códigos dos comprovantes guardados no navegador. A área de gestão fica disponível pelo Perfil e pede confirmação para cadastrar, editar e excluir registros. [CineMel](https://cinemel-devops.onrender.com/) · [Área de gestão](https://cinemel-devops.onrender.com/gestao.html#assentos)
+A interface do cliente apresenta a programação e permite reservar um assento sem pagamento. A barra inferior dá acesso a Início, Filmes, Comprar e Perfil. A ficha do filme agrupa as sessões por dia e informa sala, formato e áudio. O Perfil separa reservas futuras do histórico e permite copiar os códigos dos comprovantes guardados no navegador. A área de gestão fica disponível pelo Perfil e pede confirmação para cadastrar, editar e excluir registros.
 
 | Recurso | Rota | O que representa |
 |---|---|---|
@@ -12,7 +14,7 @@ A interface do cliente apresenta a programação e permite reservar um assento s
 | Sessões | `/sessoes` | Exibição de um filme em uma sala, com horário, formato, áudio e preço |
 | Reservas | `/reservas` | Reserva de um assento em uma sessão e geração do código do comprovante |
 
-Na [aba Reservas da Gestão](https://cinemel-devops.onrender.com/gestao.html#reservas), `GET /reservas` lista filme, sala, horário e assento das reservas confirmadas. O botão **Cancelar reserva** pede confirmação e libera o lugar somente na sessão selecionada. A lista omite os códigos de comprovante.
+Na aba **Reservas** da Gestão, `GET /reservas` lista filme, sala, horário e assento das reservas confirmadas. O botão **Cancelar reserva** pede confirmação e libera o lugar somente na sessão selecionada. A lista omite os códigos de comprovante.
 
 As rotas de filmes, salas, assentos e sessões permitem cadastrar, listar, consultar por ID, atualizar e excluir. Uma sessão só é cadastrada quando o filme e a sala informados existem. O cliente usa `GET /reservas/disponibilidade/{sessaoId}` para ver os lugares e `POST /reservas` para confirmar uma reserva.
 
@@ -85,9 +87,9 @@ No Windows, execute `.\mvnw.cmd spring-boot:run`. No Linux ou macOS, execute `./
 - [Cenários de testes e comandos para a demonstração](docs/cenarios-de-testes.md)
 - [Workflow de integração contínua](.github/workflows/ci.yml)
 
-## API hospedada
+## Publicação da demonstração
 
-O Render acompanha a branch `main` e publica os commits após a CI passar. O serviço gratuito pode demorar para responder à primeira requisição após um período ocioso. [Interface web](https://cinemel-devops.onrender.com/) · [Swagger](https://cinemel-devops.onrender.com/docs)
+Durante o projeto, o Render hospedou a aplicação de demonstração. A publicação automática da branch `main` dependia da aprovação da integração contínua.
 
 ## Proposta de observabilidade
 
