@@ -5,13 +5,17 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="theme-color" content="#080809">
     <title>CineMel | Cinema e reservas</title>
-    <link rel="stylesheet" href="/cinemel-cliente.css?v=pagamento-demo">
-    <script defer src="/cinemel-cliente.js?v=pagamento-demo"></script>
+    <link rel="stylesheet" href="/cinemel-cliente.css?v=login">
+    <script defer src="/cinemel-auth.js?v=login"></script>
+    <script defer src="/cinemel-cliente.js?v=login"></script>
 </head>
 <body>
     <header class="masthead frame">
         <a class="logo" href="#inicio">Cine<span>Mel</span></a>
-        <a class="header-link" href="#filmes">Em cartaz</a>
+        <div class="header-links">
+            <a class="header-link" href="#filmes">Em cartaz</a>
+            <a class="header-link account-link" id="account-link" href="/login.html">Entrar</a>
+        </div>
     </header>
     <main class="frame">
         <section id="inicio" aria-labelledby="home-title">
@@ -110,18 +114,22 @@
                     <div class="profile-banner">
                         <img src="/josel-gabel.png" alt="" width="96" height="96">
                         <h2 id="profile-name">Josel Gabel</h2>
-                        <p>Perfil de demonstração</p>
+                        <p id="profile-email">Perfil de demonstração</p>
                     </div>
                     <button type="button" class="profile-action" id="edit-profile">
                         <span><strong>Meus dados</strong><small>Editar informações e preferências</small></span>
                         <span aria-hidden="true">›</span>
                     </button>
                     <p id="profile-feedback" role="status"></p>
+                    <button type="button" class="profile-action" id="account-action">
+                        <span><strong id="account-action-title">Entrar</strong><small id="account-action-text">Acesse sua conta para reservar</small></span>
+                        <span aria-hidden="true">›</span>
+                    </button>
                 </aside>
                 <div>
                     <section class="panel reservations" aria-labelledby="reservations-title">
                         <h2 id="reservations-title">Minhas reservas</h2>
-                        <p class="profile-context">Comprovantes salvos neste navegador.</p>
+                        <p class="profile-context" id="receipts-context">Reservas vinculadas à sua conta.</p>
                         <div class="filters receipt-filters" aria-label="Filtrar reservas">
                             <button type="button" data-receipts="proximas" aria-pressed="true">Próximas</button>
                             <button type="button" data-receipts="historico" aria-pressed="false">Histórico</button>
@@ -133,9 +141,9 @@
                     </section>
                     <details class="panel reservation-help">
                         <summary>Como funcionam as reservas?</summary>
-                        <p>Escolha uma sessão e confirme um lugar na aba Comprar. O CineMel gera um código de reserva e guarda o comprovante neste navegador. A reserva é concluída sem cobrança.</p>
+                        <p>Escolha uma sessão e confirme um lugar na aba Comprar. É preciso estar logado: o CineMel gera um código de reserva e vincula o comprovante à sua conta. A reserva é concluída sem cobrança.</p>
                     </details>
-                    <a class="secondary management" href="/gestao.html#assentos">Gestão do cinema <span aria-hidden="true">›</span></a>
+                    <a class="secondary management" id="management-link" href="/gestao.html#filmes" hidden>Gestão do cinema <span aria-hidden="true">›</span></a>
                 </div>
             </div>
         </section>
