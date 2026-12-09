@@ -33,6 +33,12 @@ services:
         fromDatabase:
           name: cinemel-demo-db
           property: password
+      - key: JWT_SECRET
+        generateValue: true
+      - key: ADMIN_EMAIL
+        value: admin@cinemel.com
+      - key: ADMIN_SENHA
+        sync: false
 
 databases:
   - name: cinemel-demo-db

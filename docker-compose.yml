@@ -1,0 +1,42 @@
+# Sobe o banco PostgreSQL e a API CineMel em containers.
+# Uso: copie .env.example para .env (opcional) e rode `docker compose up --build`.
+services:
+  db:
+    image: postgres:16-alpine
+    container_name: cinemel-db
+    environment:
+      POSTGRES_DB: ${DB_NAME:-cinemel}
+      POSTGRES_USER: ${DB_USER:-postgres}
+      POSTGRES_PASSWORD: ${DB_PASSWORD:-postgres}
+    ports:
+      - "5432:5432"
+    volumes:
+      - cinemel-dados:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${DB_USER:-postgres} -d ${DB_NAME:-cinemel}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  api:
+    build:
+      context: .
+      dockerfile: dockerfile
+    container_name: cinemel-api
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      DB_URL: jdbc:postgresql://db:5432/${DB_NAME:-cinemel}
+      DB_USER: ${DB_USER:-postgres}
+      DB_PASSWORD: ${DB_PASSWORD:-postgres}
+      JWT_SECRET: ${JWT_SECRET:-troque-este-segredo-de-desenvolvimento-com-32-bytes-ou-mais}
+      JWT_EXPIRACAO_MINUTOS: ${JWT_EXPIRACAO_MINUTOS:-120}
+      ADMIN_NOME: ${ADMIN_NOME:-Administrador CineMel}
+      ADMIN_EMAIL: ${ADMIN_EMAIL:-admin@cinemel.com}
+      ADMIN_SENHA: ${ADMIN_SENHA:-Admin@123}
+    ports:
+      - "8080:8080"
+
+volumes:
+  cinemel-dados:
