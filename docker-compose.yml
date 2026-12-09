@@ -39,5 +39,17 @@ services:
     ports:
       - "8080:8080"
 
+  # Painel web para consultar o banco: http://localhost:8081
+  adminer:
+    image: adminer:latest
+    container_name: cinemel-adminer
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      ADMINER_DEFAULT_SERVER: db
+    ports:
+      - "8081:8080"
+
 volumes:
   cinemel-dados:
