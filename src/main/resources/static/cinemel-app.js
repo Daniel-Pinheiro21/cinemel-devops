@@ -84,6 +84,7 @@ const sections = {
             item.sala,
             new Date(item.dataHora).toLocaleString("pt-BR", { dateStyle: "short", timeStyle: "short" }),
             "Assento " + item.fileira + item.numero,
+            item.cliente ? "Cliente: " + item.cliente : "Sem cliente vinculado",
             ({
                 PIX: "Pix simulado",
                 CREDITO: "Crédito simulado",
@@ -91,6 +92,20 @@ const sections = {
                 BOLETO: "Boleto simulado"
             })[item.metodoPagamento] ?? "Sem cobrança"
         ]
+    },
+    usuarios: {
+        title: "Usuários", noun: "usuário", article: "o",
+        intro: "Gerencie quem acessa o CineMel e o perfil de acesso de cada pessoa.",
+        fields: [
+            { key: "nome", label: "Nome", required: true, maxLength: 100 },
+            { key: "email", label: "E-mail", type: "email", required: true, maxLength: 150 },
+            { key: "senha", label: "Senha (na edição, deixe vazia para manter a atual)", type: "password", maxLength: 72 },
+            { key: "papel", label: "Perfil de acesso", options: [
+                choice("CLIENTE", "Cliente"), choice("ADMIN", "Administrador")
+            ], required: true }
+        ],
+        name: item => item.nome,
+        details: item => [item.email, item.papel === "ADMIN" ? "Administrador" : "Cliente"]
     }
 };
 
@@ -110,9 +125,9 @@ let editorVersion = 0;
 let requestInProgress = false;
 
 async function api(path, method = "GET", body) {
-    const options = { method };
+    const options = { method, headers: CineMelAuth.headers() };
     if (body !== undefined) {
-        options.headers = { "Content-Type": "application/json" };
+        options.headers["Content-Type"] = "application/json";
         options.body = JSON.stringify(body);
     }
 
@@ -120,11 +135,22 @@ async function api(path, method = "GET", body) {
     if (response.ok) {
         return response.status === 204 ? undefined : response.json();
     }
+    if (response.status === 401) {
+        CineMelAuth.handleUnauthorized(response);
+        CineMelAuth.goToLogin();
+    }
 
     const problem = await response.json().catch(() => null);
+    if (problem?.campos) {
+        const error = new Error(Object.values(problem.campos).join(" "));
+        error.status = response.status;
+        throw error;
+    }
     const hasReservationConflict = method !== "POST" && /^\/(assentos|sessoes)\/\d+$/.test(path);
     const messages = {
         400: "Confira os dados informados.",
+        401: "Sua sessão expirou. Faça login novamente.",
+        403: "Somente administradores podem acessar a gestão.",
         404: "O registro ou vínculo informado não existe mais.",
         409: hasReservationConflict
             ? "Este registro tem reservas vinculadas e não pode ser alterado ou excluído."
@@ -400,5 +426,21 @@ byId("cancel-editor").addEventListener("click", () => editor.close());
 byId("retry").addEventListener("click", loadList);
 byId("refresh-reservations").addEventListener("click", loadList);
 newButton.addEventListener("click", () => openEditor());
-window.addEventListener("hashchange", navigate);
-navigate();
+byId("logout").addEventListener("click", () => CineMelAuth.logout("/login.html"));
+
+// A gestão é exclusiva do ADMIN: sem login vai para a tela de login; cliente volta ao site.
+function startManagement() {
+    const user = CineMelAuth.user();
+    if (!user) {
+        CineMelAuth.goToLogin();
+        return;
+    }
+    if (user.papel !== "ADMIN") {
+        location.replace("/#perfil");
+        return;
+    }
+    byId("session-user").textContent = user.nome;
+    window.addEventListener("hashchange", navigate);
+    navigate();
+}
+startManagement();

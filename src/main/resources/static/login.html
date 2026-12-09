@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#080809">
+    <title>CineMel | Entrar</title>
+    <link rel="stylesheet" href="/cinemel-login.css?v=login">
+    <script defer src="/cinemel-auth.js?v=login"></script>
+    <script defer src="/cinemel-login.js?v=login"></script>
+</head>
+<body>
+    <main class="login">
+        <a class="logo" href="/">Cine<span>Mel</span></a>
+        <section class="card" aria-labelledby="login-title">
+            <h1 id="login-title">Bem-vindo ao CineMel</h1>
+            <p class="subtitle">Entre para reservar lugares e acompanhar suas sessões.</p>
+
+            <div class="tabs" role="tablist" aria-label="Acesso">
+                <button type="button" role="tab" id="tab-entrar" aria-controls="form-entrar" aria-selected="true">Entrar</button>
+                <button type="button" role="tab" id="tab-criar" aria-controls="form-criar" aria-selected="false">Criar conta</button>
+            </div>
+
+            <form id="form-entrar" role="tabpanel" aria-labelledby="tab-entrar" novalidate>
+                <label>E-mail
+                    <input name="email" type="email" autocomplete="username" required>
+                </label>
+                <label>Senha
+                    <input name="senha" type="password" autocomplete="current-password" required>
+                </label>
+                <p class="error" role="alert" hidden></p>
+                <button type="submit" class="primary">Entrar</button>
+            </form>
+
+            <form id="form-criar" role="tabpanel" aria-labelledby="tab-criar" novalidate hidden>
+                <label>Nome
+                    <input name="nome" autocomplete="name" maxlength="100" required>
+                </label>
+                <label>E-mail
+                    <input name="email" type="email" autocomplete="email" maxlength="150" required>
+                </label>
+                <label>Senha <small>(mínimo de 6 caracteres)</small>
+                    <input name="senha" type="password" autocomplete="new-password" minlength="6" maxlength="72" required>
+                </label>
+                <p class="error" role="alert" hidden></p>
+                <button type="submit" class="primary">Criar conta e entrar</button>
+            </form>
+
+            <p class="hint">Acesso da gestão (ambiente de demonstração):
+                <code>admin@cinemel.com</code> / <code>Admin@123</code></p>
+        </section>
+        <a class="back" href="/">‹ Voltar para a programação</a>
+    </main>
+</body>
+</html>

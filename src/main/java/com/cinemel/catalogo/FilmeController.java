@@ -1,8 +1,14 @@
 package com.cinemel.catalogo;
 
-import java.net.URI;
 import java.util.List;
 
+import com.cinemel.compartilhado.Localizacao;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.media.Content;
+import io.swagger.v3.oas.annotations.responses.ApiResponse;
+import io.swagger.v3.oas.annotations.security.SecurityRequirement;
+import io.swagger.v3.oas.annotations.tags.Tag;
+import jakarta.validation.Valid;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -12,79 +18,58 @@ import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
-import org.springframework.web.servlet.support.ServletUriComponentsBuilder;
-
-import io.swagger.v3.oas.annotations.Operation;
-import io.swagger.v3.oas.annotations.tags.Tag;
 
 @RestController
 @RequestMapping("/filmes")
-@Tag(name = "Filmes", description = "Operações de cadastro de filmes")
+@Tag(name = "Filmes", description = "Catálogo de filmes. Consulta pública; cadastro, alteração e exclusão só para ADMIN.")
 public class FilmeController {
 
-	private final FilmeRepository filmeRepository;
+    private final FilmeService filmeService;
 
-	public FilmeController(FilmeRepository filmeRepository) {
-		this.filmeRepository = filmeRepository;
-	}
+    public FilmeController(FilmeService filmeService) {
+        this.filmeService = filmeService;
+    }
 
-	// Cria um novo filme e retorna a localização do recurso criado.
-	@Operation(summary = "Cadastrar filme")
-	@PostMapping
-	public ResponseEntity<Filme> criar(@RequestBody Filme filme) {
-		Filme filmeSalvo = filmeRepository.save(filme);
-		URI localizacao = ServletUriComponentsBuilder
-				.fromCurrentRequest()
-				.path("/{id}")
-				.buildAndExpand(filmeSalvo.getId())
-				.toUri();
+    @Operation(summary = "Cadastrar filme", security = @SecurityRequirement(name = "bearer"))
+    @ApiResponse(responseCode = "201", description = "Filme cadastrado")
+    @ApiResponse(responseCode = "400", description = "Campos inválidos", content = @Content)
+    @ApiResponse(responseCode = "401", description = "Sem token ou token inválido", content = @Content)
+    @ApiResponse(responseCode = "403", description = "Usuário não é ADMIN", content = @Content)
+    @PostMapping
+    public ResponseEntity<Filme> criar(@Valid @RequestBody FilmeRequest request) {
+        Filme filme = filmeService.criar(request);
+        return ResponseEntity.created(Localizacao.doRecurso(filme.getId())).body(filme);
+    }
 
-		return ResponseEntity.created(localizacao).body(filmeSalvo);
-	}
+    @Operation(summary = "Listar filmes")
+    @GetMapping
+    public List<Filme> listar() {
+        return filmeService.listar();
+    }
 
-	// Lista todos os filmes cadastrados.
-	@Operation(summary = "Listar filmes")
-	@GetMapping
-	public ResponseEntity<List<Filme>> listar() {
-		return ResponseEntity.ok(filmeRepository.findAll());
-	}
+    @Operation(summary = "Consultar filme por ID")
+    @ApiResponse(responseCode = "200", description = "Filme encontrado")
+    @ApiResponse(responseCode = "404", description = "Filme não encontrado", content = @Content)
+    @GetMapping("/{id}")
+    public Filme buscarPorId(@PathVariable Long id) {
+        return filmeService.buscarPorId(id);
+    }
 
-	// Busca um filme pelo identificador.
-	@Operation(summary = "Consultar filme por ID")
-	@GetMapping("/{id}")
-	public ResponseEntity<Filme> buscarPorId(@PathVariable Long id) {
-		return filmeRepository.findById(id)
-				.map(ResponseEntity::ok)
-				.orElseGet(() -> ResponseEntity.notFound().build());
-	}
+    @Operation(summary = "Atualizar filme", security = @SecurityRequirement(name = "bearer"))
+    @ApiResponse(responseCode = "200", description = "Filme atualizado")
+    @ApiResponse(responseCode = "404", description = "Filme não encontrado", content = @Content)
+    @PutMapping("/{id}")
+    public Filme atualizar(@PathVariable Long id, @Valid @RequestBody FilmeRequest request) {
+        return filmeService.atualizar(id, request);
+    }
 
-	// Atualiza os dados de um filme existente.
-	@Operation(summary = "Atualizar filme")
-	@PutMapping("/{id}")
-	public ResponseEntity<Filme> atualizar(@PathVariable Long id, @RequestBody Filme filmeAtualizado) {
-		return filmeRepository.findById(id)
-				.map(filme -> {
-					filme.setTitulo(filmeAtualizado.getTitulo());
-					filme.setSinopse(filmeAtualizado.getSinopse());
-					filme.setDuracaoMinutos(filmeAtualizado.getDuracaoMinutos());
-					filme.setClassificacao(filmeAtualizado.getClassificacao());
-					filme.setDataEstreia(filmeAtualizado.getDataEstreia());
-					filme.setPosterUrl(filmeAtualizado.getPosterUrl());
-					filme.setStatus(filmeAtualizado.getStatus());
-					return ResponseEntity.ok(filmeRepository.save(filme));
-				})
-				.orElseGet(() -> ResponseEntity.notFound().build());
-	}
-
-	// Remove um filme existente.
-	@Operation(summary = "Excluir filme")
-	@DeleteMapping("/{id}")
-	public ResponseEntity<Void> excluir(@PathVariable Long id) {
-		if (!filmeRepository.existsById(id)) {
-			return ResponseEntity.notFound().build();
-		}
-
-		filmeRepository.deleteById(id);
-		return ResponseEntity.noContent().build();
-	}
+    @Operation(summary = "Excluir filme", security = @SecurityRequirement(name = "bearer"))
+    @ApiResponse(responseCode = "204", description = "Filme excluído")
+    @ApiResponse(responseCode = "404", description = "Filme não encontrado", content = @Content)
+    @ApiResponse(responseCode = "409", description = "Filme possui sessões cadastradas", content = @Content)
+    @DeleteMapping("/{id}")
+    public ResponseEntity<Void> excluir(@PathVariable Long id) {
+        filmeService.excluir(id);
+        return ResponseEntity.noContent().build();
+    }
 }

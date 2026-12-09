@@ -4,6 +4,7 @@ import java.util.UUID;
 
 import com.cinemel.sala.Assento;
 import com.cinemel.sessao.Sessao;
+import com.cinemel.usuario.Usuario;
 import jakarta.persistence.Embedded;
 import jakarta.persistence.Entity;
 import jakarta.persistence.FetchType;
@@ -32,15 +33,21 @@ class Reserva {
     @JoinColumn(name = "assento_id", nullable = false)
     private Assento assento;
 
+    /** Cliente que fez a reserva. Opcional para manter as reservas criadas antes do login existir. */
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "usuario_id")
+    private Usuario usuario;
+
     @Embedded
     private PagamentoSimulado pagamento;
 
     protected Reserva() {
     }
 
-    Reserva(Sessao sessao, Assento assento, PagamentoSimulado.Metodo metodo) {
+    Reserva(Sessao sessao, Assento assento, Usuario usuario, PagamentoSimulado.Metodo metodo) {
         this.sessao = sessao;
         this.assento = assento;
+        this.usuario = usuario;
         this.pagamento = metodo == null ? null : new PagamentoSimulado(metodo);
     }
 

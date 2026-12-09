@@ -68,7 +68,7 @@ button:disabled { opacity: .6; cursor: wait; }
     background: #fff;
     border-top: 1px solid var(--line);
 }
-.navigation-inner { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 3px; }
+.navigation-inner { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 3px; }
 .navigation a {
     display: grid;
     place-items: center;
@@ -110,6 +110,10 @@ dialog .error { margin-top: 12px; }
 
 @media (min-width: 650px) {
     .section-header { grid-template-columns: 1fr auto; align-items: end; padding-block: 48px 30px; }
-    .navigation-inner { max-width: 550px; }
+    .navigation-inner { max-width: 640px; }
     dialog { padding: 24px; }
 }
+
+.session { margin-left: auto; display: flex; align-items: center; gap: 12px; }
+.masthead .session span { border-left: 0; padding-left: 0; opacity: .85; overflow-wrap: anywhere; }
+.session button { min-height: 36px; padding: .3rem .8rem; background: transparent; color: #eee7fc; border-color: #8d80a7; }

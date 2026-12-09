@@ -30,7 +30,6 @@ const movieDetails = new Map([
         rating: "IMDb: ⭐ 9,7/10 (fictício)"
     }]
 ]);
-const storageKey = "cinemel-reservas";
 const profileKey = "cinemel-perfil";
 const defaultProfile = { nome: "Josel", sobrenome: "Gabel", cinema: "CineMel", novidades: "nao" };
 const dateFormat = new Intl.DateTimeFormat("pt-BR", {
@@ -56,10 +55,11 @@ let submitting = false;
 
 async function request(path, body) {
     const options = body ? {
-        method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body)
-    } : {};
+        method: "POST", headers: CineMelAuth.headers({ "Content-Type": "application/json" }), body: JSON.stringify(body)
+    } : { headers: CineMelAuth.headers() };
     const response = await fetch(path, options);
     if (response.ok) return response.json();
+    CineMelAuth.handleUnauthorized(response);
 
     const problem = await response.json().catch(() => null);
     const error = new Error(problem?.detail || "Não foi possível concluir. Tente novamente.");
@@ -305,15 +305,6 @@ async function refreshSeats() {
     }
 }
 
-function receipts() {
-    try {
-        const saved = JSON.parse(localStorage.getItem(storageKey) || "[]");
-        return Array.isArray(saved) ? saved : [];
-    } catch {
-        return [];
-    }
-}
-
 function readProfile() {
     try {
         return { ...defaultProfile, ...JSON.parse(localStorage.getItem(profileKey) || "{}") };
@@ -323,9 +314,26 @@ function readProfile() {
 }
 
 function renderProfile() {
+    const user = CineMelAuth.user();
     const { nome, sobrenome } = readProfile();
-    byId("profile-name").textContent = [nome, sobrenome].filter(Boolean).join(" ");
+    byId("profile-name").textContent = user?.nome || [nome, sobrenome].filter(Boolean).join(" ");
+    byId("profile-email").textContent = user ? user.email : "Visitante: entre para reservar";
+    byId("account-action-title").textContent = user ? "Sair" : "Entrar";
+    byId("account-action-text").textContent = user ? "Encerrar a sessão neste navegador" : "Acesse sua conta para reservar";
+    byId("management-link").hidden = !CineMelAuth.isAdmin();
 }
+
+function renderAccountLink() {
+    const user = CineMelAuth.user();
+    const link = byId("account-link");
+    link.textContent = user ? "Olá, " + user.nome.split(" ")[0] : "Entrar";
+    link.href = user ? "#perfil" : CineMelAuth.loginUrl();
+}
+
+byId("account-action").onclick = () => {
+    if (CineMelAuth.user()) CineMelAuth.logout("/");
+    else CineMelAuth.goToLogin();
+};
 
 byId("edit-profile").onclick = () => {
     const values = readProfile();
@@ -367,21 +375,28 @@ async function renderReceipts() {
     const status = byId("receipts-status");
     const now = cinemaNow();
     const upcoming = receiptFilter === "proximas";
-    const candidates = receipts().filter(receipt => receipt?.dataHora && typeof receipt.codigo === "string"
-        && (upcoming ? receipt.dataHora > now : receipt.dataHora <= now));
     list.replaceChildren();
     byId("copy-status").textContent = "";
     byId("profile-book").hidden = true;
-    status.textContent = candidates.length ? "Conferindo reservas…" : "";
+    if (!CineMelAuth.user()) {
+        status.textContent = "Entre na sua conta para ver suas reservas.";
+        return;
+    }
+    status.textContent = "Carregando reservas…";
 
+    // As reservas vêm do servidor (GET /reservas/minhas): valem em qualquer navegador em que o cliente entrar.
     let saved;
     try {
-        const statuses = await Promise.all(candidates.map(receipt =>
-            request("/reservas/" + encodeURIComponent(receipt.codigo) + "/status")));
+        const mine = await request("/reservas/minhas");
         if (version !== receiptVersion) return;
-        saved = candidates.filter((receipt, index) => statuses[index].ativa);
-    } catch {
-        if (version === receiptVersion) status.textContent = "Não foi possível conferir as reservas. Atualize a página para tentar novamente.";
+        saved = mine.filter(receipt => upcoming ? receipt.dataHora > now : receipt.dataHora <= now);
+    } catch (error) {
+        if (version !== receiptVersion) return;
+        status.textContent = error.status === 401
+            ? "Sua sessão expirou. Entre novamente para ver suas reservas."
+            : "Não foi possível carregar as reservas. Atualize a página para tentar novamente.";
+        renderProfile();
+        renderAccountLink();
         return;
     }
     saved.sort((first, second) => upcoming ? first.dataHora.localeCompare(second.dataHora)
@@ -435,6 +450,11 @@ byId("copy-pix").onclick = async () => {
 };
 
 review.onclick = () => {
+    // Reservar exige login: o visitante vai para a tela de login e volta para a compra depois.
+    if (!CineMelAuth.user()) {
+        location.href = "/login.html?voltar=" + encodeURIComponent("/#comprar");
+        return;
+    }
     paymentMethod.value = "";
     paymentMethod.onchange();
     if (!activeSeat) return;
@@ -463,11 +483,6 @@ confirm.onclick = async () => {
             sessaoId: Number(sessionSelect.value), assentoId: activeSeat.id,
             metodoPagamento: paymentMethod.value || null
         });
-        try {
-            localStorage.setItem(storageKey, JSON.stringify([receipt, ...receipts()]));
-        } catch {
-            byId("receipts-status").textContent = "O navegador bloqueou o histórico local.";
-        }
         byId("receipt-summary").textContent = receiptSummary(receipt);
         const payment = byId("receipt-payment");
         payment.hidden = !receipt.metodoPagamento;
@@ -478,6 +493,11 @@ confirm.onclick = async () => {
         receiptDialog.showModal();
         refreshSeats();
     } catch (error) {
+        if (error.status === 401) {
+            byId("confirmation-error").textContent = "Sua sessão expirou. Entre novamente para concluir a reserva.";
+            setTimeout(() => { location.href = "/login.html?voltar=" + encodeURIComponent("/#comprar"); }, 1500);
+            return;
+        }
         byId("confirmation-error").textContent = error.status === 409
             ? error.message + " Volte e escolha outro lugar." : error.message;
         if (error.status !== 409) confirm.disabled = false;
@@ -571,6 +591,7 @@ async function loadCatalogue() {
         byId("home-status").textContent = "Não foi possível carregar os horários.";
     }
 }
+renderAccountLink();
 setOptions(movieSelect, [], "Carregando filmes…", () => "");
 setOptions(sessionSelect, [], "Escolha um filme primeiro", () => "");
 showPage();

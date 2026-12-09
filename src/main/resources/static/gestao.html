@@ -5,14 +5,19 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="theme-color" content="#241b38">
     <title>CineMel | Gestão do cinema</title>
-    <link rel="stylesheet" href="/cinemel-app.css?v=reservas">
-    <script defer src="/cinemel-app.js?v=metodo-reserva"></script>
+    <link rel="stylesheet" href="/cinemel-app.css?v=login">
+    <script defer src="/cinemel-auth.js?v=login"></script>
+    <script defer src="/cinemel-app.js?v=login"></script>
 </head>
 <body>
     <header class="masthead">
         <div class="frame masthead-inner">
             <a href="/" class="wordmark" aria-label="Voltar à programação do CineMel">CineMel</a>
             <span>Gestão do cinema</span>
+            <div class="session">
+                <span id="session-user"></span>
+                <button type="button" id="logout">Sair</button>
+            </div>
         </div>
     </header>
     <main class="frame">
@@ -43,6 +48,7 @@
             <a href="#assentos">Assentos</a>
             <a href="#sessoes">Sessões</a>
             <a href="#reservas">Reservas</a>
+            <a href="#usuarios">Usuários</a>
         </div>
     </nav>
 

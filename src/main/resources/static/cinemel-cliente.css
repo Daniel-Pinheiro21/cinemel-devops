@@ -152,3 +152,6 @@ dialog p { margin-top: .65rem; }
 #pix-preview img, #pix-code { display: block; margin-bottom: 8px; }
 #pix-preview img { border-radius: 8px; }
 #pix-copy-status:empty { display: none; }
+.header-links { display: flex; align-items: center; gap: 16px; }
+.account-link { padding: .35rem .8rem; border: 1px solid var(--line); border-radius: 999px; color: var(--ink); }
+.account-link:hover { border-color: #ff616d; }
