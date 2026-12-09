@@ -9,7 +9,8 @@ services:
       POSTGRES_USER: ${DB_USER:-postgres}
       POSTGRES_PASSWORD: ${DB_PASSWORD:-postgres}
     ports:
-      - "5432:5432"
+      # 5433 no host evita conflito com um PostgreSQL já instalado na máquina
+      - "5433:5432"
     volumes:
       - cinemel-dados:/var/lib/postgresql/data
     healthcheck:
