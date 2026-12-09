@@ -9,7 +9,8 @@ services:
       POSTGRES_USER: ${DB_USER:-postgres}
       POSTGRES_PASSWORD: ${DB_PASSWORD:-postgres}
     ports:
-      - "5432:5432"
+      # 5433 no host evita conflito com um PostgreSQL já instalado na máquina
+      - "127.0.0.1:5433:5432"
     volumes:
       - cinemel-dados:/var/lib/postgresql/data
     healthcheck:
@@ -37,6 +38,18 @@ services:
       ADMIN_SENHA: ${ADMIN_SENHA:-Admin@123}
     ports:
       - "8080:8080"
+
+  # Painel web para consultar o banco: http://localhost:8081
+  adminer:
+    image: adminer:latest
+    container_name: cinemel-adminer
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      ADMINER_DEFAULT_SERVER: db
+    ports:
+      - "127.0.0.1:8081:8080"
 
 volumes:
   cinemel-dados:

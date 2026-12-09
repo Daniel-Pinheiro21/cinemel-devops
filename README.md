@@ -194,7 +194,7 @@ cp .env.example .env        # opcional: ajuste senhas e o segredo do JWT
 docker compose up --build
 ```
 
-O Compose sobe dois containers: `cinemel-db` (PostgreSQL 16, com volume persistente) e `cinemel-api` (a aplicação, que espera o banco ficar saudável). Depois abra:
+O Compose sobe três containers: `cinemel-db` (PostgreSQL 16, com volume persistente), `cinemel-api` (a aplicação, que espera o banco ficar saudável) e `cinemel-adminer` (painel web do banco). Depois abra:
 
 | Endereço | O que é |
 |---|---|
@@ -202,6 +202,11 @@ O Compose sobe dois containers: `cinemel-db` (PostgreSQL 16, com volume persiste
 | <http://localhost:8080/> | Site do cliente (programação e reservas) |
 | <http://localhost:8080/gestao.html> | Gestão do cinema (somente ADMIN) |
 | <http://localhost:8080/docs> | Swagger UI |
+| <http://localhost:8081> | Adminer: painel web para consultar as tabelas do banco |
+
+Para ver os dados no Adminer, entre com Sistema **PostgreSQL**, Servidor `db`, Usuário e Senha iguais a `DB_USER`/`DB_PASSWORD` e Base de dados `cinemel`. A tabela `usuario` mostra as contas cadastradas; a senha aparece só como hash BCrypt (`senha_hash`).
+
+O PostgreSQL fica exposto em `localhost:5433` para ferramentas como DBeaver ou pgAdmin. Essa porta fala o protocolo do banco, não HTTP, então não abre no navegador.
 
 Na primeira inicialização é criado o administrador `admin@cinemel.com` / `Admin@123` (altere com `ADMIN_EMAIL` e `ADMIN_SENHA`). Para encerrar: `docker compose down` (acrescente `-v` para apagar os dados).
 
