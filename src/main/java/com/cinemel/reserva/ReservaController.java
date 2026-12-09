@@ -1,22 +1,24 @@
 package com.cinemel.reserva;
 
-import java.nio.charset.StandardCharsets;
-import java.time.LocalDateTime;
 import java.util.List;
-import java.util.Set;
 import java.util.UUID;
 
-import com.cinemel.sala.Assento;
-import com.cinemel.sala.AssentoRepository;
-import com.cinemel.sessao.Sessao;
-import com.cinemel.sessao.SessaoRepository;
+import com.cinemel.reserva.ReservaDtos.Comprovante;
+import com.cinemel.reserva.ReservaDtos.Lugar;
+import com.cinemel.reserva.ReservaDtos.Pedido;
+import com.cinemel.reserva.ReservaDtos.ReservaGestao;
+import com.cinemel.reserva.ReservaDtos.Situacao;
 import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.Parameter;
+import io.swagger.v3.oas.annotations.media.Content;
+import io.swagger.v3.oas.annotations.responses.ApiResponse;
+import io.swagger.v3.oas.annotations.security.SecurityRequirement;
 import io.swagger.v3.oas.annotations.tags.Tag;
+import jakarta.validation.Valid;
 import org.springframework.http.CacheControl;
 import org.springframework.http.HttpStatus;
-import org.springframework.http.ProblemDetail;
 import org.springframework.http.ResponseEntity;
-import org.springframework.transaction.annotation.Transactional;
+import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -27,121 +29,63 @@ import org.springframework.web.bind.annotation.RestController;
 
 @RestController
 @RequestMapping("/reservas")
-@Tag(name = "Reservas")
+@Tag(name = "Reservas", description = "Reserva de lugares. Clientes logados reservam; a gestão (ADMIN) lista e cancela.")
 class ReservaController {
 
-    private final ReservaRepository reservas;
-    private final SessaoRepository sessoes;
-    private final AssentoRepository assentos;
+    private final ReservaService reservaService;
 
-    ReservaController(ReservaRepository reservas, SessaoRepository sessoes, AssentoRepository assentos) {
-        this.reservas = reservas;
-        this.sessoes = sessoes;
-        this.assentos = assentos;
+    ReservaController(ReservaService reservaService) {
+        this.reservaService = reservaService;
+    }
+
+    @PostMapping
+    @Operation(summary = "Reservar um lugar com simulação de pagamento opcional",
+            security = @SecurityRequirement(name = "bearer"))
+    @ApiResponse(responseCode = "201", description = "Reserva criada; devolve o comprovante")
+    @ApiResponse(responseCode = "400", description = "Sessão ou assento não informado", content = @Content)
+    @ApiResponse(responseCode = "401", description = "Sem login", content = @Content)
+    @ApiResponse(responseCode = "404", description = "Sessão inexistente ou assento de outra sala", content = @Content)
+    @ApiResponse(responseCode = "409", description = "Assento já reservado nesta sessão", content = @Content)
+    ResponseEntity<Comprovante> reservar(@Valid @RequestBody Pedido pedido, Authentication autenticacao) {
+        return ResponseEntity.status(HttpStatus.CREATED)
+                .body(reservaService.reservar(pedido, autenticacao.getName()));
+    }
+
+    @GetMapping("/minhas")
+    @Operation(summary = "Listar as reservas do cliente logado", security = @SecurityRequirement(name = "bearer"))
+    List<Comprovante> minhas(Authentication autenticacao) {
+        return reservaService.listarDoCliente(autenticacao.getName());
     }
 
     @GetMapping
-    @Operation(summary = "Listar assentos reservados por sessão")
+    @Operation(summary = "Listar todas as reservas (gestão)", security = @SecurityRequirement(name = "bearer"))
     List<ReservaGestao> listar() {
-        return reservas.listarResumos().stream()
-                .map(resumo -> new ReservaGestao(resumo.getSessaoId(), resumo.getAssentoId(),
-                        resumo.getFilme(), resumo.getSala(), resumo.getDataHora(),
-                        resumo.getFileira(), resumo.getNumero(), resumo.getMetodoPagamento(),
-                        referencia(resumo.getCodigo())))
-                .toList();
+        return reservaService.listarTodas();
     }
 
     @DeleteMapping("/{sessaoId}/{assentoId}/{referencia}")
-    @Operation(summary = "Cancelar uma reserva e liberar o assento na sessão")
-    @Transactional
-    ResponseEntity<?> cancelar(@PathVariable Long sessaoId, @PathVariable Long assentoId,
-            @PathVariable UUID referencia) {
-        if (sessoes.buscarParaAlteracao(sessaoId).isEmpty()) {
-            return problema(HttpStatus.NOT_FOUND, "Sessão inexistente.");
-        }
-        Reserva reserva = reservas.findBySessaoIdAndAssentoId(sessaoId, assentoId).orElse(null);
-        if (reserva == null || !referencia(reserva.getCodigo()).equals(referencia)) {
-            return problema(HttpStatus.NOT_FOUND, "Essa reserva não existe mais. Atualize a lista.");
-        }
-        reservas.delete(reserva);
+    @Operation(summary = "Cancelar uma reserva e liberar o assento na sessão (gestão)",
+            security = @SecurityRequirement(name = "bearer"))
+    @ApiResponse(responseCode = "204", description = "Reserva cancelada")
+    @ApiResponse(responseCode = "404", description = "Reserva ou sessão inexistente", content = @Content)
+    ResponseEntity<Void> cancelar(@PathVariable Long sessaoId, @PathVariable Long assentoId,
+            @Parameter(description = "Referência exibida na lista da gestão") @PathVariable UUID referencia) {
+        reservaService.cancelar(sessaoId, assentoId, referencia);
         return ResponseEntity.noContent().build();
-    }
-
-    private UUID referencia(UUID codigo) {
-        return UUID.nameUUIDFromBytes(codigo.toString().getBytes(StandardCharsets.UTF_8));
     }
 
     @GetMapping("/{codigo}/status")
     @Operation(summary = "Verificar se um comprovante ainda corresponde a uma reserva")
     ResponseEntity<Situacao> consultarSituacao(@PathVariable UUID codigo) {
         return ResponseEntity.ok().cacheControl(CacheControl.noStore())
-                .body(new Situacao(reservas.existsById(codigo)));
+                .body(new Situacao(reservaService.estaAtiva(codigo)));
     }
 
     @GetMapping("/disponibilidade/{sessaoId}")
     @Operation(summary = "Consultar lugares disponíveis na sessão")
-    @Transactional(readOnly = true)
-    ResponseEntity<?> consultarDisponibilidade(@PathVariable Long sessaoId) {
-        Sessao sessao = sessoes.findById(sessaoId).orElse(null);
-        if (sessao == null) {
-            return problema(HttpStatus.NOT_FOUND, "Sessão inexistente.");
-        }
-
-        Set<Long> ocupados = reservas.buscarAssentosReservados(sessaoId);
-        List<Lugar> lugares = assentos.findBySalaIdOrderByFileiraAscNumeroAsc(sessao.getSala().getId())
-                .stream().map(assento -> new Lugar(
-                        assento.getId(), assento.getFileira(), assento.getNumero(),
-                        ocupados.contains(assento.getId())))
-                .toList();
-        return ResponseEntity.ok(lugares);
-    }
-
-    @PostMapping
-    @Operation(summary = "Reservar um lugar com simulação de pagamento opcional")
-    @Transactional
-    ResponseEntity<?> reservar(@RequestBody Pedido pedido) {
-        if (pedido.sessaoId() == null || pedido.assentoId() == null) {
-            return problema(HttpStatus.BAD_REQUEST, "Informe a sessão e o assento.");
-        }
-
-        Sessao sessao = sessoes.buscarParaAlteracao(pedido.sessaoId()).orElse(null);
-        if (sessao == null) {
-            return problema(HttpStatus.NOT_FOUND, "Sessão inexistente.");
-        }
-        Assento assento = assentos.buscarParaAlteracao(pedido.assentoId()).orElse(null);
-        if (assento == null || !assento.getSala().getId().equals(sessao.getSala().getId())) {
-            return problema(HttpStatus.NOT_FOUND, "Esse assento não pertence à sala da sessão.");
-        }
-        if (reservas.existsBySessaoIdAndAssentoId(sessao.getId(), assento.getId())) {
-            return problema(HttpStatus.CONFLICT, "Esse assento já foi reservado para esta sessão.");
-        }
-
-        Reserva reserva = reservas.save(new Reserva(sessao, assento, pedido.metodoPagamento()));
-        Comprovante comprovante = new Comprovante(reserva.getCodigo(), sessao.getFilme().getTitulo(),
-                sessao.getSala().getNome(), sessao.getDataHora(), assento.getFileira() + assento.getNumero(),
-                pedido.metodoPagamento());
-        return ResponseEntity.status(HttpStatus.CREATED).body(comprovante);
-    }
-
-    private ResponseEntity<ProblemDetail> problema(HttpStatus status, String mensagem) {
-        return ResponseEntity.status(status).body(ProblemDetail.forStatusAndDetail(status, mensagem));
-    }
-
-    record Situacao(boolean ativa) {
-    }
-
-    record Pedido(Long sessaoId, Long assentoId, PagamentoSimulado.Metodo metodoPagamento) {
-    }
-
-    record Lugar(Long id, String fileira, int numero, boolean reservado) {
-    }
-
-    record Comprovante(UUID codigo, String filme, String sala, LocalDateTime dataHora, String assento,
-            PagamentoSimulado.Metodo metodoPagamento) {
-    }
-
-    record ReservaGestao(Long sessaoId, Long assentoId, String filme, String sala,
-            LocalDateTime dataHora, String fileira, int numero, PagamentoSimulado.Metodo metodoPagamento,
-            UUID referencia) {
+    @ApiResponse(responseCode = "200", description = "Mapa de lugares da sessão")
+    @ApiResponse(responseCode = "404", description = "Sessão inexistente", content = @Content)
+    List<Lugar> consultarDisponibilidade(@PathVariable Long sessaoId) {
+        return reservaService.consultarDisponibilidade(sessaoId);
     }
 }
